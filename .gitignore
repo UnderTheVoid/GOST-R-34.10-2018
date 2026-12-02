@@ -1,0 +1,13 @@
+# Maven
+
+target/
+*.class
+
+# Intelli IDEA
+
+.idea/
+*.iml
+
+# VScode
+
+.vscode/
