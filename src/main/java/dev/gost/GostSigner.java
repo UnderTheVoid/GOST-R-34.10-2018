@@ -1,0 +1,64 @@
+package dev.gost;
+
+import java.math.BigInteger;
+
+public final class GostSigner {
+    
+    private final EllipticCurve curve;
+    private final BigInteger q;
+    private final ECPoint p;
+
+    public GostSigner(EllipticCurve curve, BigInteger q, ECPoint p) {
+        this.curve = curve;
+        this.q = q;
+        this.p = p;
+    }
+
+    public ECPoint publicKeyFor(BigInteger secretKey) {
+        return curve.multiply(secretKey, p);
+    }
+
+    public GostSignature sign(BigInteger hash, BigInteger secretKey, BigInteger k) {
+        BigInteger alpha = hash.mod(q);
+        
+        if (alpha.equals(BigInteger.ZERO)) {
+            alpha = BigInteger.ONE;
+        }
+
+        ECPoint c = curve.multiply(k, p);
+        BigInteger r = c.x().mod(q);
+
+        if (r.equals(BigInteger.ZERO)) {
+            throw new IllegalArgumentException("r = 0: необходим другой k");
+        }
+
+        BigInteger s = ModArith.add(ModArith.mul(r, secretKey, q), ModArith.mul(k, alpha, q), q);
+
+        if (s.equals(BigInteger.ZERO)) {
+            throw new IllegalArgumentException("s = 0: необходим другой k");
+        }
+
+        return new GostSignature(r, s);
+    }
+
+    public boolean verify(BigInteger hash, GostSignature signature, ECPoint publicKey) {
+        BigInteger r = signature.r(), s = signature.s();
+
+        if (r.compareTo(BigInteger.ZERO) <= 0 || r.compareTo(q) >= 0 || s.compareTo(BigInteger.ZERO) <= 0 || s.compareTo(q) >= 0) {
+            return false;
+        }
+
+        BigInteger alpha = hash.mod(q);
+
+        if (alpha.equals(BigInteger.ZERO)) {
+            alpha = BigInteger.ONE;
+        }
+
+        BigInteger v = ModArith.inverse(alpha, q);
+        BigInteger z1 = ModArith.mul(s, v, q);
+        BigInteger z2 = ModArith.mul(ModArith.sub(q, r, q), v, q);
+        ECPoint c = curve.add(curve.multiply(z1, p), curve.multiply(z2, publicKey));
+    
+        return c.x().mod(q).equals(r);
+    }
+}
