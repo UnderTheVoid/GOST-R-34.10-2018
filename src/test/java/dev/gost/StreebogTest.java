@@ -3,6 +3,7 @@ package dev.gost;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigInteger;
+import java.nio.charset.StandardCharsets;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -39,5 +40,13 @@ class StreebogTest {
         assertFalse(GostParams.SIGNER.verifyMessage(
                 "Привет встречаемся в 20:00", signature, GostParams.SIGNER.publicKeyFor(D))
             );
+    }
+
+    @Test
+    void byteAndStringSigningMatch() {
+        byte[] bytes = "Привет, встречаемся в 19:00".getBytes(StandardCharsets.UTF_8);
+        assertEquals(
+                GostParams.SIGNER.sign(bytes, D, K),
+                GostParams.SIGNER.signMessage("Привет, встречаемся в 19:00", D, K));
     }
 }
