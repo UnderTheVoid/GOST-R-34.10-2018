@@ -83,15 +83,13 @@ public final class GostSigner {
             BigInteger k = randomInRange(q);
             try {
                 return sign(Streebog.hashSB(message), secretKey, k);
-            } catch (IllegalArgumentException e) {
-
-            }
+            } catch (IllegalArgumentException e) {}
         }
     }
 
     private BigInteger randomInRange(BigInteger upperExclusive) {
         BigInteger value;
-        
+
         do {
             value = new BigInteger(upperExclusive.bitLength(), random);
         } while (value.compareTo(upperExclusive) >= 0 || value.signum() <= 0);
