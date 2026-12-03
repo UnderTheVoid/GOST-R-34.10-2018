@@ -61,4 +61,12 @@ public final class GostSigner {
     
         return c.x().mod(q).equals(r);
     }
+
+    public GostSignature signMessage(String message, BigInteger secretKey, BigInteger k) {
+        return sign(Streebog.hashSB(message), secretKey, k);
+    }
+
+    public boolean verifyMessage(String message,GostSignature signature, ECPoint publicKey) {
+        return verify(Streebog.hashSB(message), signature, publicKey);
+    }
 }

@@ -27,7 +27,8 @@ class RealGostTest {
         assertEquals(ECPoint.of(
                         new BigInteger("6650084BCD02100252FB60141DB2FD11FCB636A2E9D240D7A61AD204205D2B8D", 16),
                         new BigInteger("E0E6BF20ED4B280A6DE5116288B672C50CA56664DB106A8597E14F6910A215A9", 16)),
-                GostParams.SIGNER.publicKeyFor(D));
+                GostParams.SIGNER.publicKeyFor(D)
+        );
     }
 
     @Test
@@ -36,7 +37,8 @@ class RealGostTest {
         assertEquals(
                 "30C6EE319BBA0A203F701BDA67E4C2A7448A600808BC8E54C5D263E92D9C455E"
                 + "311819938C414F0F992BF1ACFD720B02C660F46242754B8DB785A89BA92007FC",
-                signature.toHex());
+                signature.toHex()
+        );
     }
 
     @Test
