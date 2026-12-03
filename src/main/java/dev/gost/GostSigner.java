@@ -1,12 +1,15 @@
 package dev.gost;
 
 import java.math.BigInteger;
+import java.security.SecureRandom;
 
 public final class GostSigner {
     
     private final EllipticCurve curve;
     private final BigInteger q;
     private final ECPoint p;
+
+    private final SecureRandom random = new SecureRandom();
 
     public GostSigner(EllipticCurve curve, BigInteger q, ECPoint p) {
         this.curve = curve;
@@ -68,5 +71,31 @@ public final class GostSigner {
 
     public boolean verifyMessage(String message,GostSignature signature, ECPoint publicKey) {
         return verify(Streebog.hashSB(message), signature, publicKey);
+    }
+
+    public GostKeyPair generateKeyPair() {
+        BigInteger secretKey = randomInRange(q);
+        return new GostKeyPair(secretKey, publicKeyFor(secretKey));
+    }
+
+    public GostSignature signMessage(String message, BigInteger secretKey) {
+        while (true) {
+            BigInteger k = randomInRange(q);
+            try {
+                return sign(Streebog.hashSB(message), secretKey, k);
+            } catch (IllegalArgumentException e) {
+
+            }
+        }
+    }
+
+    private BigInteger randomInRange(BigInteger upperExclusive) {
+        BigInteger value;
+        
+        do {
+            value = new BigInteger(upperExclusive.bitLength(), random);
+        } while (value.compareTo(upperExclusive) >= 0 || value.signum() <= 0);
+        
+        return value;
     }
 }
